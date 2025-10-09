@@ -1,0 +1,23 @@
+# For the  project itself the base gitignore
+*.docx
+*.pptx
+*.pdf
+
+# Terraform extras
+.terraform/
+*.tfstate*
+override.tf
+*.auto.tfvars
+
+# Python/OS/IDE
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+.vscode/
+
+# Secrets
+.env
+.env.*
+*.pem *.key *.p12
+secrets*.json
