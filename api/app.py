@@ -5,7 +5,7 @@ app = Flask(__name__)
 
 @app.route("/healthz/", methods=["GET"])
 def healthz():
-    return "ok", 200
+    return "server health is ok", 200
 
 @app.route("/", methods=["GET"])
 def home():
