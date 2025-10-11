@@ -1,0 +1,5 @@
+project_id   = "tridorian-assesment"
+region       = "asia-southeast1"
+state_bucket = "tf-state-tridorian-assesment"
+repo_id      = "app"
+service_name = "api-dev"
