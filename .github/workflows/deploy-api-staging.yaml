@@ -1,30 +1,47 @@
 name: deploy-api-staging
-on: { push: { branches: [ "staging" ] }, workflow_dispatch: {} }
-permissions: { contents: read }
+on:
+  push:
+    branches: [ "staging" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: google-github-actions/auth@v2
+
+      - name: Auth to Google Cloud
+        uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.GCP_SA_KEY }}
-      - uses: google-github-actions/setup-gcloud@v2
-      - name: Configure Docker
+
+      - name: Setup gcloud
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ vars.PROJECT_ID }}
+
+      - name: Configure Docker for Artifact Registry
         run: gcloud auth configure-docker ${{ vars.REGION }}-docker.pkg.dev --quiet
-      - name: Build & push
-        env: { IMAGE: ${{ vars.AR_REPO }}/api:${{ github.sha }} }
+
+      - name: "Build & push image"
+        env:
+          IMAGE: ${{ vars.AR_REPO }}/api:${{ github.sha }}
         run: |
           docker build -t "$IMAGE" ./api
           docker push "$IMAGE"
           echo "IMAGE=$IMAGE" >> $GITHUB_ENV
-      - name: Deploy
+
+      - name: Deploy to Cloud Run
         run: |
           gcloud run deploy ${{ vars.SERVICE }} \
             --image "$IMAGE" --region ${{ vars.REGION }} \
+            --project ${{ vars.PROJECT_ID }} \
             --min-instances=1 --max-instances=10 --concurrency=80 \
             --allow-unauthenticated
+
       - name: Smoke test
         run: |
           URL=$(gcloud run services describe ${{ vars.SERVICE }} --region ${{ vars.REGION }} --format='value(status.url)')
