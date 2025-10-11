@@ -1,0 +1,59 @@
+[33mcommit 4675a54a86c4c17f21018062a10592cb542d4593[m[33m ([m[1;36mHEAD -> [m[1;32mstaging[m[33m)[m
+Author: Luqman <luqmannur.ai@gmail.com>
+Date:   Sun Oct 12 00:27:00 2025 +0800
+
+    test
+
+[33mcommit 0cfbef7e8e2134ec497fb2841f7d3b5e33ba77a7[m
+Author: Luqman <luqmannur.ai@gmail.com>
+Date:   Sun Oct 12 00:24:27 2025 +0800
+
+    chore: ignore secret file
+
+[33mcommit 6fac577403f58d455816e9e7aed4f36670be1b36[m[33m ([m[1;32mbackup/20251012-002151[m[33m)[m
+Author: Luqman <luqmannur.ai@gmail.com>
+Date:   Sun Oct 12 00:21:46 2025 +0800
+
+    chore: ignore secret file
+
+[33mcommit 3cbb43a38c21968c3088e4c46a7f1a4fadecb14a[m
+Author: Luqman <luqmannur.ai@gmail.com>
+Date:   Sun Oct 12 00:17:19 2025 +0800
+
+    chore: ignore secret file
+
+[33mcommit a47fed9accc5b58bf96c24ec06413cc486ac2d9d[m
+Author: Luqman <luqmannur.ai@gmail.com>
+Date:   Sun Oct 12 00:14:41 2025 +0800
+
+    remove local secret file; use GitHub secret instead
+
+[33mcommit 0fbffd956160fd8211f36563cc1b2ef05034d5f1[m
+Author: Luqman <luqmannur.ai@gmail.com>
+Date:   Sun Oct 12 00:10:55 2025 +0800
+
+    normalize line endings to LF
+
+[33mcommit 6f2849cc0323aebac2b193f36a2ff648c94bfea4[m
+Author: Luqman <luqmannur.ai@gmail.com>
+Date:   Fri Oct 10 00:04:01 2025 +0800
+
+    base: adding the basic structure to the readme for now
+
+[33mcommit f4da4a0640eb546c82f70e038920d2c8c86f436b[m[33m ([m[1;31morigin/staging[m[33m)[m
+Author: Luqman <luqmannur.ai@gmail.com>
+Date:   Thu Oct 9 23:45:40 2025 +0800
+
+    init: add the base pre-commit workflow
+
+[33mcommit 5de9bdf1047467674278c75d9979905b0fb29051[m
+Author: Luqman <luqmannur.ai@gmail.com>
+Date:   Thu Oct 9 23:43:28 2025 +0800
+
+    project init: adding the base gitignore file
+
+[33mcommit 5666fe452a27fc8637f25b751bbadbb8a49aab61[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m
+Author: Luqman <luqmannur.ai@gmail.com>
+Date:   Thu Oct 9 23:26:38 2025 +0800
+
+    Initial commit
