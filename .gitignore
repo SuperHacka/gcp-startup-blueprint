@@ -24,3 +24,4 @@ __pycache__/
 secrets*.json
 ci-deployer.json
 ci-deployer.json
+infra/terraform/ci-deployer.json
