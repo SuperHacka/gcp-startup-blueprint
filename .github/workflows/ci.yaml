@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  pull_request:
+    branches: ["main", "staging"]
+  push:
+    branches: ["main"]
+
+jobs:
+  test-api:
+    name: Test API
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          cd api
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Run tests
+        run: |
+          cd api
+          pytest tests/ -v --cov=. --cov-report=xml --cov-report=term
+
+      - name: Code formatting check
+        run: |
+          cd api
+          black --check .
+
+      - name: Lint check
+        run: |
+          cd api
+          flake8 . --max-line-length=100 --exclude=venv,__pycache__
+
+  validate-terraform:
+    name: Validate Terraform
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.5"
+
+      - name: Terraform Format Check
+        run: |
+          cd infra/terraform
+          terraform fmt -check -recursive
+
+      - name: Terraform Init
+        run: |
+          cd infra/terraform
+          terraform init -backend=false
+
+      - name: Terraform Validate
+        run: |
+          cd infra/terraform
+          terraform validate
+
+  docker-build:
+    name: Test Docker Build
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: |
+          docker build -t api:test ./api
+
+      - name: Test Docker image
+        run: |
+          # Run container in background
+          docker run -d --name test-api -p 8080:8080 -e PORT=8080 api:test
+          
+          # Wait for startup
+          sleep 5
+          
+          # Test health endpoint
+          curl -f http://localhost:8080/healthz || exit 1
+          
+          # Cleanup
+          docker stop test-api

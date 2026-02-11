@@ -1,8 +1,14 @@
 terraform {
-  backend "gcs" {} # no variables here
-  required_providers { google = { source = "hashicorp/google", version = "~> 5.0" } }
+  backend "gcs" {}
+  required_version = ">= 1.5"
+  
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = "~> 5.0"
+    }
+  }
 }
-
 
 provider "google" {
   project = var.project_id
@@ -14,58 +20,73 @@ resource "google_project_service" "services" {
   for_each = toset([
     "run.googleapis.com",
     "artifactregistry.googleapis.com",
-    "cloudbuild.googleapis.com"
+    "cloudbuild.googleapis.com",
+    "iam.googleapis.com",
   ])
   project            = var.project_id
   service            = each.value
   disable_on_destroy = false
 }
 
-# Docker registry (regional Artifact Registry)
-resource "google_artifact_registry_repository" "repo" {
+# Artifact Registry for container images
+module "artifact_registry" {
+  source = "./modules/artifact_registry"
+
+  project_id    = var.project_id
   location      = var.region
   repository_id = var.repo_id
   format        = "DOCKER"
-  depends_on    = [google_project_service.services]
-}
+  description   = "Container images for ${var.service_name}"
 
-# Runtime service account for Cloud Run
-resource "google_service_account" "runtime" {
-  account_id   = "api-runtime"
-  display_name = "Cloud Run runtime"
-}
-
-# Cloud Run service (starts on a placeholder image)
-resource "google_cloud_run_service" "api" {
-  name     = var.service_name
-  location = var.region
-  template {
-    spec {
-      service_account_name = google_service_account.runtime.email
-      containers {
-        image = var.container_image
-        resources { limits = { cpu = "1", memory = "512Mi" } }
-      }
-      container_concurrency = 80
-    }
-    metadata {
-      annotations = {
-        "autoscaling.knative.dev/minScale" = "1"
-        "autoscaling.knative.dev/maxScale" = "10"
-      }
-    }
-  }
-  traffic {
-    percent         = 100
-    latest_revision = true
-  }
   depends_on = [google_project_service.services]
 }
 
-# Public invoke for demo (remove later if fronting with API Gateway)
-resource "google_cloud_run_service_iam_member" "public_invoker" {
-  location = var.region
-  service  = google_cloud_run_service.api.name
-  role     = "roles/run.invoker"
-  member   = "allUsers"
+# Runtime service account for Cloud Run
+module "runtime_sa" {
+  source = "./modules/service_account"
+
+  project_id   = var.project_id
+  account_id   = "api-runtime"
+  display_name = "Cloud Run runtime service account"
+  description  = "Service account used by Cloud Run service at runtime"
+  
+  # Add any necessary runtime permissions here
+  project_roles = []
+}
+
+# Cloud Run service
+module "cloud_run" {
+  source = "./modules/cloud_run"
+
+  project_id            = var.project_id
+  region                = var.region
+  service_name          = var.service_name
+  container_image       = var.container_image
+  service_account_email = module.runtime_sa.email
+
+  # Resource limits
+  cpu_limit    = "1"
+  memory_limit = "512Mi"
+
+  # Scaling configuration
+  min_instances         = 1
+  max_instances         = 10
+  container_concurrency = 80
+
+  # Performance optimizations
+  cpu_boost       = true
+  timeout_seconds = 300
+
+  # Public access
+  allow_unauthenticated = true
+
+  # Environment variables
+  env_vars = {
+    ENV = "development"
+  }
+
+  depends_on = [
+    google_project_service.services,
+    module.artifact_registry
+  ]
 }
